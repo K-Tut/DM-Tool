@@ -331,9 +331,11 @@ a.npclink { color: #1f6e8e; font-weight: 700; text-decoration: none; border-bott
 .statblock.aidedd .abil14 .carac { width: auto; min-width: 44px; padding: 0 2px; margin: 2px 0; }
 .statblock.aidedd table.abil24 { border-collapse: separate; border-spacing: 2px 2px; margin: 4px 0; font-size: 13px; color: #222; }
 .statblock.aidedd table.abil24 th, .statblock.aidedd table.abil24 td { border: 0; padding: 2px 6px; text-align: center; }
-.statblock.aidedd table.abil24 th { color: #7a200d; font-weight: 700; text-align: left; padding-left: 10px; }
-.statblock.aidedd table.abil24 th.h { font-size: 10px; letter-spacing: .04em; color: #7a6f66; text-align: center; padding: 0 6px; }
-.statblock.aidedd table.abil24 td.md { border-radius: 3px; min-width: 22px; }
+.statblock.aidedd table.abil24 th { color: #7a200d; font-weight: 700; }
+.statblock.aidedd table.abil24 th.h { font-size: 10px; letter-spacing: .04em; color: #7a6f66; text-align: right; padding: 0 4px 0 0; }
+.statblock.aidedd table.abil24 td { min-width: 34px; }
+.statblock.aidedd table.abil24 td.sc { font-weight: 400; }
+.statblock.aidedd table.abil24 td.md { border-radius: 3px; font-weight: 700; }
 .statblock.aidedd table.abil24 td.md.str, .statblock.aidedd table.abil24 td.md.dex, .statblock.aidedd table.abil24 td.md.con { background: #ede0c8; }
 .statblock.aidedd table.abil24 td.md.int, .statblock.aidedd table.abil24 td.md.wis, .statblock.aidedd table.abil24 td.md.cha { background: #e6dbe6; }
 @media (max-width: 600px) { .statblock.aidedd table.abil24 { font-size: 12px; border-spacing: 1px; } .statblock.aidedd table.abil24 th, .statblock.aidedd table.abil24 td { padding: 2px 3px; } }
@@ -361,8 +363,6 @@ a.chip { text-decoration: none; color: inherit; cursor: pointer; }
 .namelist { display: flex; flex-wrap: wrap; gap: 6px; }
 .namelist button { font-size: 15px; }
 .npop-h .nbadge { flex: none; }
-.statblock.aidedd .abil24w { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 4px 0; }
-.statblock.aidedd .abil24w table.abil24 { margin: 0; }
 
 /* overview blocks: maps and text */
 .block .blockhead { flex-wrap: nowrap; }

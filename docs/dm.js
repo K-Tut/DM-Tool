@@ -487,6 +487,7 @@ function linkifyHtml(html, title) {
 // ----- stat block clean-up: rebuild the AC/HP/Speed lines and the ability scores from the text,
 // whatever markup the source page used (aidedd's 2024 pages build them from layout elements) -----
 const AB_KEYS = ["str", "dex", "con", "int", "wis", "cha"];
+const AB_SHOW = ["str", "con", "dex", "int", "wis", "cha"];   // column order in the stat block
 function spacedText(n) {   // text with spaces between elements, so <div>Str</div><div>15</div> reads "Str 15"
   if (n.nodeType === 3) return n.nodeValue;
   if (n.nodeType !== 1 && n.nodeType !== 11) return "";
@@ -509,9 +510,9 @@ function rollLink(mod, t) { mod = normMod(mod); return `<a href="#" class="sbrol
 function abHtml(p, title = "") {
   const L = k => k.charAt(0).toUpperCase() + k.slice(1), chk = k => `${title} — ${ABN[k]} check`, sv = k => `${title} — ${ABN[k]} save`;
   if (p.ed === "14") return `<div class="abil14">${AB_KEYS.map(k => `<div class="carac"><strong>${k.toUpperCase()}</strong><br>${p.ab[k].s} (${rollLink(p.ab[k].mod, chk(k))})</div>`).join("")}</div>`;
-  const cell = k => `<th class="${k}">${L(k)}</th><td class="sc ${k}">${p.ab[k].s}</td><td class="md ${k}">${rollLink(p.ab[k].mod, chk(k))}</td><td class="md ${k}">${rollLink(p.ab[k].save, sv(k))}</td>`;
-  // three small blocks (Str+Int, Dex+Wis, Con+Cha) side by side, wrapping on narrow screens
-  return `<div class="abil24w">${[["str", "int"], ["dex", "wis"], ["con", "cha"]].map(([a, b]) => `<table class="abil24"><tr><th></th><th></th><th class="h">MOD</th><th class="h">SAVE</th></tr><tr>${cell(a)}</tr><tr>${cell(b)}</tr></table>`).join("")}</div>`;
+  // one column per ability; rows: score, modifier, save
+  const row = (h, cls, f) => `<tr><th class="h">${h}</th>${AB_SHOW.map(k => `<td class="${cls} ${k}">${f(k)}</td>`).join("")}</tr>`;
+  return `<table class="abil24"><tr><th></th>${AB_SHOW.map(k => `<th class="${k}">${L(k)}</th>`).join("")}</tr>${row("", "sc", k => p.ab[k].s)}${row("MOD", "md", k => rollLink(p.ab[k].mod, chk(k)))}${row("SAVE", "md", k => rollLink(p.ab[k].save, sv(k)))}</table>`;
 }
 const HEAD_RE = /\b(Armor Class|Initiative|Hit Points|AC|HP|Speed)\b/;
 function headHtml(text) {
@@ -962,7 +963,7 @@ function bindBattlemap() {
   }, id => { S.ui.selTok = S.ui.selTok === id ? null : id; render(); }, mapExtras(() => curMap(), () => drawBattlemap()));
 }
 
-const APP_VERSION = "2026-12-26a";
+const APP_VERSION = "2026-12-27a";
 async function init() {
   try { const t = localStorage.getItem("dmtheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
   await Sync.init();
