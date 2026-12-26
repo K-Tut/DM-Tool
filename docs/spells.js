@@ -8,8 +8,8 @@ function indexSpells() { S.spellIdx = {}; (S.spells.list || []).forEach(s => S.s
 async function setSpells(o) {
   const list = (o.list || []).filter(s => s && s.name).map(s => ({ name: s.name, level: +s.level || 0, school: s.school || "", time: s.time || "", range: s.range || "", comp: s.comp || "", dur: s.dur || "", text: s.text || "", classes: s.classes || [], conc: !!s.conc, ritual: !!s.ritual }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  S.spells = { list, imported: o.imported || new Date().toISOString().slice(0, 10), source: o.source || "" };
-  await DDB.set("spells", S.spells); indexSpells();
+  S.spells = { list, imported: o.imported || new Date().toISOString().slice(0, 10), source: o.source || "", _updated: Date.now() };
+  await DDB.set("spells", S.spells); indexSpells(); GitSync.soon();
 }
 function spellInfo(name) { return S.spellIdx?.[norm(name)] || null; }
 const SpellLock = {   // same encryption as the Character Builder's wiki.enc

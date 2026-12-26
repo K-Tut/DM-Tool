@@ -122,7 +122,7 @@ function vItemsCard() {   // start page
     <p>${n ? `<b>${n}</b> magic items from ${esc(S.items.source || "aidedd.org")} (imported ${esc(S.items.imported || "?")}), ` : "No magic items on this device yet. "}${t >= 20 ? `<b>${t}</b> trinkets from the 2024 rules.` : `${BUILTIN_TRINKETS.length} built-in trinkets.`}</p>
     ${S.server ? (imp.running ? `<div class="progress"><div style="width:${imp.total ? Math.round(100 * imp.done / imp.total) : 3}%"></div></div><p class="small muted">${esc(imp.msg)} (${imp.done}/${imp.total})</p>`
       : `<div class="row"><button data-act="impItems">${n ? "Update" : "Import"} magic items from aidedd.org</button><label class="small"><input type="checkbox" id="iimp2014"> also older 2014 items</label></div>`)
-      : `<p class="small muted">The import runs on the laptop; the library then comes here with your backup file or Google Drive sync.</p>`}
+      : `<p class="small muted">The import runs on the laptop; the library then comes here by sync or with your backup file.</p>`}
     <div class="row" style="margin-top:8px"><button class="small" data-act="miNew">✨ Create your own magic item</button><span class="small muted">${(S.myItems || []).length} of your own items</span></div>
     ${imp.error ? `<p class="warn">${esc(imp.error)}</p>` : ""}</div>`;
 }

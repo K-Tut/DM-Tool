@@ -130,7 +130,7 @@ function similarItems(my) {
 
 // ---------- storage + library ----------
 async function loadMyItems() { S.myItems = (await DDB.get("myitems")) || []; mergeMyItems(); }
-async function saveMyItems() { await DDB.set("myitems", S.myItems); mergeMyItems(); }
+async function saveMyItems() { await DDB.set("myitems", S.myItems); mergeMyItems(); GitSync.soon(); }
 function myRarity(my) { return my.rarity || estimateRarity(my).rarity; }
 function myTypeLine(my) {
   const base = my.cat === "Weapon" || my.cat === "Armor" ? `${my.cat} (${my.base || "any"})` : my.cat;

@@ -205,7 +205,7 @@ function vHome() {
       <p>${n ? `<b>${n}</b> monsters from ${esc(S.mon.source || "aidedd.org")} (imported ${esc(S.mon.imported || "?")}).` : "No monsters on this device yet."} You can always add custom monsters by hand.</p>
       ${S.server ? (imp.running ? `<div class="progress"><div style="width:${imp.total ? Math.round(100 * imp.done / imp.total) : 3}%"></div></div><p class="small muted">${esc(imp.msg)} (${imp.done}/${imp.total})</p>`
         : `<div class="row"><button data-act="impMon">${n ? "Update" : "Import"} monsters from aidedd.org</button><label class="small"><input type="checkbox" id="imp2014"> also older 2014 monsters (slower)</label><label class="small"><input type="checkbox" id="impImg"> download all images now (for offline use; otherwise they load when first opened)</label></div>`)
-        : `<p class="small muted">The import runs on the laptop (DM Tool started with start-dm). From there the monsters come to this device via <b>Google Drive sync</b>, or load a <code>monsters.json</code> file with <b>⤒ Import</b> at the top.</p>`}
+        : `<p class="small muted">The import runs on the laptop (DM Tool started with start-dm). From there the monsters come to this device by <b>sync</b>, or load a <code>monsters.json</code> file with <b>⤒ Import</b> at the top.</p>`}
       ${imp.error ? `<p class="warn">${esc(imp.error)}</p>` : ""}</div>
     ${vItemsCard()}
     ${spellsCard()}
@@ -216,10 +216,12 @@ function vHome() {
 function vSyncCard() {
   const on = Sync.enabled(), cid = Sync.clientId();
   return `<div class="card"><h3>Devices &amp; sync</h3>
-    <p class="small">Everything is saved on this device${S.server ? " and in the laptop's <code>scenarios</code> folder" : ""}. <b>Google Drive sync</b> keeps laptop and phone in step: scenarios, the world map and the monster compendium (in a hidden app folder, the same one the Character Builder uses).</p>
+    <p class="small">Everything is saved on this device${S.server ? " and in the laptop's <code>scenarios</code> folder" : ""}.</p>
+    ${gitSyncBox()}
+    <details class="small" style="margin-top:10px" ${on ? "open" : ""}><summary>Google Drive sync (instead of GitHub)</summary>
     ${on ? `<div class="row"><span>☁ Connected — ${esc(Sync.msg || Sync.status)}</span><button class="small" data-act="syncNow">Sync now</button><button class="small ghost" data-act="syncOff">Disconnect</button></div>`
       : `<div class="row">${window.GOOGLE_CLIENT_ID ? "" : `<input id="clientId" placeholder="Google OAuth Client ID (same as the Character Builder)" value="${esc(cid)}" style="flex:1;min-width:220px">`}<button data-act="syncConnect">☁ Connect Google Drive</button></div>
-        ${S.server ? `<p class="small muted">On the laptop, the Google Client ID must allow <code>${esc(location.origin)}</code> (Google Cloud → Credentials → your client → Authorized JavaScript origins).</p>` : ""}`}
+        ${S.server ? `<p class="small muted">On the laptop, the Google Client ID must allow <code>${esc(location.origin)}</code> (Google Cloud → Credentials → your client → Authorized JavaScript origins).</p>` : ""}`}</details>
     <div class="row" style="margin-top:8px"><button class="small" data-act="exportAll">⤓ Backup everything (one file)</button>${(S.mon.list || []).length ? `<button class="small ghost" data-act="exportMon">⤓ Monster file</button>` : ""}<span class="small muted">Scenarios, world map and monsters. Open it on the other device with <b>⤒ Import</b> (at the top): only newer versions replace what's there.</span></div></div>`;
 }
 
@@ -960,7 +962,7 @@ function bindBattlemap() {
   }, id => { S.ui.selTok = S.ui.selTok === id ? null : id; render(); }, mapExtras(() => curMap(), () => drawBattlemap()));
 }
 
-const APP_VERSION = "2026-11-02g";
+const APP_VERSION = "2026-12-26a";
 async function init() {
   try { const t = localStorage.getItem("dmtheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
   await Sync.init();

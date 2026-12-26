@@ -32,7 +32,8 @@ If stat blocks look wrong after the import, run `python monster_importer.py --te
 The DM Tool also runs as an app on your phone, from its GitHub Pages site: `https://YOUR-USERNAME.github.io/DM-Tool/` (see *GitHub repo* below).
 - **Install it:** open that address in Chrome on the phone, then use ⋮ → **Add to Home screen** / **Install app**.
 - **Storage:** everything is saved on the phone, so it works without internet.
-- **Google Drive sync:** tap **☁ Connect Google Drive** (start page → *Devices & sync*) on the phone **and** on the laptop. Scenarios, the world map and the monster compendium then sync both ways; the newest version wins, and deleting a scenario deletes it everywhere. Drive sync can use the same Google Client ID as the Character Builder: put it into `docs/config.js` on GitHub.
+- **GitHub sync (automatic, recommended):** start page → *Devices & sync*. It uses the same private repo as the Character Builder, in its own `dm` folder. A browser where the Character Builder is already connected is connected here too; on other devices type the sync password once. After that scenarios, world map, monsters, magic items and spells stay the same everywhere. The newest version wins; if a scenario was changed on two devices in between, the older version is kept as a copy. Anyone with access to that repo or the sync password can read your DM notes.
+- **Google Drive sync (alternative):** tap **☁ Connect Google Drive** (start page → *Devices & sync*) on the phone **and** on the laptop. Scenarios, the world map and the monster compendium then sync both ways; the newest version wins, and deleting a scenario deletes it everywhere. Drive sync can use the same Google Client ID as the Character Builder: put it into `docs/config.js` on GitHub.
 - **Laptop setup, once:** for the laptop app, add `http://localhost:8766` to **Authorized JavaScript origins** in Google Cloud → Credentials → your OAuth client. Then paste the Client ID into the box on the laptop's start page.
 - **Monsters:** the import from aidedd.org only runs on the laptop; Drive sync brings the monsters to the phone. Monster pictures load from aidedd.org when the phone is online, and are kept for offline use after that.
 - **Laptop only:** sharing a battlemap with players (📡) needs the laptop.
@@ -125,5 +126,6 @@ This whole folder is its own GitHub repository, e.g. `DM-Tool`. Your `scenarios`
 | `item_importer.py` | aidedd.org magic item + trinket downloader |
 | `data/items.json` | imported magic item library |
 | `docs/` | the app (DM screen `index.html`, player page `table.html`), also published by GitHub Pages |
+| `docs/gitsync.js` | automatic sync through a private GitHub repo |
 | `scenarios/` | your scenarios |
 | `data/monsters.json` | imported monster compendium |
