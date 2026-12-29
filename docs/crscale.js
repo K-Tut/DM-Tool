@@ -8,8 +8,10 @@
      damage with a save  6 + 1.65·CR        (breath weapons, auras …)
      ability modifier    +0.27 per CR       AC  +1 per 3 CR       proficiency bonus  2 + (CR−1)/4, rounded down
    Attack bonus and save DC follow from proficiency bonus + ability modifier, like in the rules.
-   Limit (crRange): 7 CR up or down, and at most 3 times / a third of the hit points. A dragon that grows one age step
-   (wyrmling, young, adult, ancient) moves 6 to 7 CR; beyond that it is really a different monster. */
+   People (Humanoids) get one more attack from CR 2 and another from CR 6, and lose them on the way down (crAttacks). For beasts
+   and other monsters that made the results worse, so they keep their number of attacks.
+   Limit (crRange): 7 CR up or down, and at most about 5 times / a fifth of the typical hit points. A dragon that grows one age
+   step moves 6 to 7 CR; in the low-CR control groups (bandit and captain, bears, wolves …) errors jump beyond 5 times. */
 const CR_LIST = ["0", "1/8", "1/4", "1/2", ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 const crVal = c => { const [a, b] = String(c).split("/"); return b ? a / b : +a; };
 const crPb = c => 2 + Math.max(0, Math.floor((crVal(c) - 1) / 4));
@@ -19,7 +21,8 @@ const CR_CURVE = {   // fitted on the 286 SRD 5.2 monsters that are not dragons,
   area: c => 6 + 1.65 * crVal(c),            // damage of effects with a saving throw (breath weapons, auras …)
   mod: c => 0.27 * crVal(c), ac: c => crVal(c) / 3
 };
-const crRange = from => CR_LIST.filter(c => { const r = CR_CURVE.hp(c) / CR_CURVE.hp(from); return Math.abs(crVal(c) - crVal(from)) <= 7 && r <= 3 && r >= 1 / 3; });
+const CR_MAXHP = 5.3;
+const crRange = from => CR_LIST.filter(c => { const r = CR_CURVE.hp(c) / CR_CURVE.hp(from); return Math.abs(crVal(c) - crVal(from)) <= 7 && r <= CR_MAXHP && r >= 1 / CR_MAXHP; });
 const crOrigin = d => d.cr0 && d.crTo === String(d.cr || "").trim() ? d.cr0 : String(d.cr || "").trim();   // an adjusted copy keeps the limits of its original
 const CR_HD = { tiny: 4, small: 6, medium: 8, large: 10, huge: 12, gargantuan: 20 };
 const crInt = s => parseInt(String(s).replace(/[−–]/g, "-").replace(/\s/g, ""), 10);
@@ -100,8 +103,22 @@ function scaleToCr(src, to) {
     line = line.replace(/(^|[^\d(+−–-]\s?)\b(\d+)(\s+(?:acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)\s+damage)/gi, (m, a, v, t) => a + Math.max(1, Math.round(+v * dmgR)) + t);
     return line.replace(/(\bregains?\s+)(\d+)(\s+Hit Points)/gi, (m, a, v, t) => a + Math.max(1, Math.round(+v * hpR)) + t);
   }).join("\n");
+  const at = crAttacks(d.text, d.type, from, to, src.name || "monster"); d.text = at.text; if (at.log) log.push(at.log);
   if (hits) log.push(hits); if (dcs) log.push(dcs); log.push(...dmgs);
   return { d, log };
+}
+
+// people: Multiattack grows with the CR. Returns the new text and a log line
+function crAttacks(text, type, from, to, name) {
+  const lv = c => (crVal(c) >= 2) + (crVal(c) >= 6), diff = lv(to) - lv(from), W = ["zero", "one", "two", "three", "four", "five"];
+  if (!diff || !/^humanoid/.test(norm(type)) || !/Attack Roll|Weapon Attack|Spell Attack|to hit/i.test(text)) return { text };
+  const lines = text.split("\n"), i = lines.findIndex(l => /^Multiattack\b/i.test(l)), rx = /\bmakes (one|two|three|four|five)\b(?=[^.:]*\battacks?\b)/i;
+  if (i >= 0 && (/:|\bform\b|only one of/i.test(lines[i].replace(/^Multiattack[^.]*\./i, "")) || !rx.test(lines[i]))) return { text, log: "Multiattack: please check the number of attacks yourself" };
+  const n0 = i < 0 ? 1 : W.indexOf(lines[i].match(rx)[1].toLowerCase()), n1 = Math.max(1, Math.min(4, n0 + diff)); if (n1 === n0) return { text };
+  if (i < 0) { const a = lines.findIndex(l => /^actions$/i.test(l.trim())); if (a < 0) return { text }; lines.splice(a + 1, 0, `Multiattack. The ${name.replace(/\s*\([^)]*\)\s*$/, "").toLowerCase()} makes ${W[n1]} attacks in any combination.`); }
+  else if (n1 === 1) lines.splice(i, 1);
+  else lines[i] = lines[i].replace(new RegExp(`\\b${W[n0]}\\b((?:(?!\\. ).)*?\\battacks?\\b)`, "gi"), `${W[n1]}$1`);
+  return { text: lines.join("\n"), log: `Attacks per turn ${n0} → ${n1}` };
 }
 
 // ---------- in the app ----------

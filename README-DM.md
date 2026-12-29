@@ -36,14 +36,15 @@ If stat blocks look wrong after the import, run `python monster_importer.py --te
 | Value | Rule |
 |---|---|
 | Hit points | curve 14 + 16.5 × CR (+35 per CR above 20), new hit dice from size and Constitution |
-| Damage per attack | curve 2 + 6.65 × CR^0.56, new dice; the number of attacks stays the same |
+| Damage per attack | curve 2 + 6.65 × CR^0.56, new dice |
+| Number of attacks | people (Humanoids): one more from CR 2, another from CR 6; all others stay the same |
 | Damage with a saving throw | curve 6 + 1.65 × CR |
 | AC | + 1 per 3 CR (at most 25) |
 | Proficiency bonus | 2 + (CR − 1) / 4, rounded down |
 | Main abilities and Constitution | modifier + 0.27 per CR (score at most 30) |
 | Attack bonus, save DC, saves, skills, initiative | follow from the two rows above |
 
-The curves come from the 286 SRD 5.2 monsters that are not dragons, and were checked against the dragons at their different ages. **Limit:** at most 7 CR up or down (about one dragon age step), and at most 3 times or a third of the hit points. A saved copy keeps the limits of its original.
+The curves come from the 286 SRD 5.2 monsters that are not dragons, and were checked against the dragons at their different ages and against 23 low-CR families (bandit and bandit captain, bears, wolves …). **Limit:** at most 7 CR up or down (about one dragon age step), and at most about 5 times or a fifth of the typical hit points. A saved copy keeps the limits of its original.
 
 Conditions, resistances, ranges and spell lists stay the same.
 
