@@ -29,6 +29,8 @@ If stat blocks look wrong after the import, run `python monster_importer.py --te
 
 **Missing text:** for some monsters (e.g. the Beholder) aidedd.org only lists the names of the abilities. Open the stat block and click **✎ Add missing text**: paste the whole stat block at once (the app sorts it), type the text from your book, or copy it from another monster with the same ability and adjust the numbers. It is kept for that monster in all scenarios, also after a new import.
 
+**Editing a monster:** **✎ Edit as copy** opens fields for name, AC, HP, ability scores and so on, plus the text, with a live preview of the finished stat block next to it (on the phone: **👁 Preview**). Copies look like the imported monsters.
+
 ## On your phone (prepare on the go)
 
 The DM Tool also runs as an app on your phone, from its GitHub Pages site: `https://YOUR-USERNAME.github.io/DM-Tool/` (see *GitHub repo* below).

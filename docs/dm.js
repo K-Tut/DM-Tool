@@ -636,7 +636,8 @@ function statBlock(sm) {
   const img = isrc ? `<img class="sbimg" src="${esc(isrc)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
   const foot = e && e.src ? `<p class="sbsrc">Source: ${esc(e.src)}${e.ed ? " (" + e.ed + ")" : ""}</p>` : "";
   if (typeof blk === "string" && blk) return `<div class="statblock aidedd">${img}${prepStatHtml(monFill(sm.ref).html, name)}${foot}${monTextLink(sm.ref)}</div>`;
-  // plain text (custom monsters or older imports)
+  if (!e) return `<div class="statblock aidedd">${img}${prepStatHtml(customBlock(c, name), name, false)}${monSpellsHtml(c)}</div>`;   // custom or edited monsters (monedit.js)
+  // plain text (older imports)
   const lines = Array.isArray(blk) ? blk : String(c.text || "").split("\n");
   const head = e ? [e.size, e.type, e.align].filter(Boolean).join(" ") : [c.size, c.type].filter(Boolean).join(" ");
   const chips = [monCr(sm) && "CR " + monCr(sm), (e?.ac || c.ac) && "AC " + (e?.ac || c.ac), (e?.hp || c.hp) && "HP " + (e?.hp || c.hp), (e?.speed || c.speed) && "Speed " + (e?.speed || c.speed)].filter(Boolean);
@@ -964,7 +965,7 @@ function bindBattlemap() {
   }, id => { S.ui.selTok = S.ui.selTok === id ? null : id; render(); }, mapExtras(() => curMap(), () => drawBattlemap()));
 }
 
-const APP_VERSION = "2026-12-29a";
+const APP_VERSION = "2026-12-29b";
 async function init() {
   try { const t = localStorage.getItem("dmtheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
   await Sync.init();

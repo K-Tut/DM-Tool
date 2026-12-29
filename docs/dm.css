@@ -587,3 +587,17 @@ body.mm-open { overflow: hidden; }
 
 /* missing monster text */
 .statblock.aidedd .mtbar { clear: both; margin-top: 8px; }
+
+/* monster editor with live preview */
+.modal:has(.emgrid) { width: min(1240px, 96vw); max-width: 96vw; }
+.emgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.emprev { position: sticky; top: 0; max-height: calc(100vh - 150px); overflow: auto; padding: 2px; }
+.emfields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.emfields input, .emform textarea { width: 100%; box-sizing: border-box; }
+.emfields .w2 { grid-column: span 2; } .emfields .w3 { grid-column: span 5; } .emfields .w4 { grid-column: span 4; }
+.emab { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; }
+.emab th { font-size: 12px; padding: 2px; } .emab td { padding: 2px; }
+.emab input { width: 100%; box-sizing: border-box; text-align: center; padding: 6px 2px; }
+.emtabs { display: none; gap: 6px; margin-bottom: 10px; }
+@media (max-width: 600px) { .emfields .h { grid-column: span 3; } }
+@media (max-width: 900px) { .emtabs { display: flex; } .emgrid { grid-template-columns: minmax(0, 1fr); } .emgrid .emprev { display: none; position: static; max-height: none; } .emgrid.showprev .emprev { display: block; } .emgrid.showprev .emform { display: none; } }

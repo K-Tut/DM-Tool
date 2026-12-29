@@ -47,70 +47,8 @@ MODALS.spell = () => {
     ${sbLinks(para(s.text), s.name)}</div><div class="foot">${S.modal.back ? `<button class="ghost" data-act="modalBack">← Back</button>` : ""}<button data-act="closeModal">Close</button></div>`;
 };
 
-// ---------- monster -> editable text ----------
-function blockToText(sm) {
-  const e = monEntry(sm), blk = e ? monFill(sm.ref).html : null;
-  if (typeof blk !== "string") return Array.isArray(blk) ? blk.join("\n") : (sm.custom?.text || "");
-  const d = document.createElement("div"); d.innerHTML = blk.replace(/<br\s*\/?>/gi, "\n");
-  const lines = [];
-  const add = t => String(t).split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach(x => lines.push(x));
-  let abil = [];
-  const flush = () => { if (abil.length) { lines.push(abil.join("  ")); abil = []; } };
-  d.childNodes.forEach(n => {
-    if (n.nodeType === 1 && n.matches(".carac")) { abil.push(n.textContent.replace(/\s+/g, " ").trim()); return; }
-    if (n.nodeType === 3 && !n.nodeValue.trim()) return;
-    flush();
-    if (n.nodeType === 3) return add(n.nodeValue);
-    if (n.nodeType !== 1 || n.matches("h1, .type, script, style")) return;
-    if (n.matches(".red")) { add(n.textContent.split("\n").filter(l => /initiative/i.test(l)).map(l => (l.match(/Initiative.*/i) || [l])[0]).join("\n")); return; }
-    if (n.matches("table") || n.querySelector?.("table")) { add(spacedText(n).replace(/\b(MOD|SAVE)\b/g, "")); return; }
-    add(n.textContent);
-  });
-  flush();
-  return lines.join("\n");
-}
-function monFields(sm) {
-  const e = monEntry(sm), c = sm.custom || {};
-  const blk = e ? monFill(sm.ref).html : null; let txt = "";
-  if (typeof blk === "string") { const d = document.createElement("div"); d.innerHTML = blk.replace(/<br\s*\/?>/gi, "\n"); txt = d.textContent; }
-  const pick = rx => (txt.match(rx) || [])[1] || "";
-  return { name: monName(sm), size: c.size || e?.size || "", type: c.type || [e?.type, e?.align].filter(Boolean).join(", "), cr: monCr(sm), ac: c.ac || e?.ac || pick(/\bAC\s+(\d+[^\n]*?)(?:\s+Initiative|\n|$)/), hp: c.hp || e?.hp || pick(/\bHP\s+([^\n]+)/), speed: c.speed || e?.speed || pick(/\bSpeed\s+([^\n]+)/) };
-}
-MODALS.editmon = () => {
-  const d = S.modal.d, sp = S.spells.list || [], q = norm(S.ui.spEdQ || "");
-  const res = q ? sp.filter(s => norm(s.name).includes(q)).slice(0, 40) : [];
-  const groups = {}; (d.spells || []).forEach((s, i) => (groups[s.freq] ||= []).push([s, i]));
-  return `<h2>${S.modal.copy ? "Edit monster (saved as a copy)" : "Edit custom monster"}</h2>
-    <div class="grid g2"><label>Name<br><input id="em_name" value="${esc(d.name)}" style="width:100%"></label><label>Size<br><input id="em_size" value="${esc(d.size || "")}"></label>
-      <label>Type<br><input id="em_type" value="${esc(d.type || "")}"></label><label>CR<br><input id="em_cr" value="${esc(d.cr || "")}"></label>
-      <label>AC<br><input id="em_ac" value="${esc(d.ac || "")}"></label><label>HP<br><input id="em_hp" value="${esc(d.hp || "")}" placeholder="e.g. 136 (16d10 + 48)"></label>
-      <label>Speed<br><input id="em_speed" value="${esc(d.speed || "")}"></label></div>
-    <div class="row" style="margin:8px 0">${d.image || (d.imgRef && S.mon.byKey[d.imgRef]?.img) ? `<img src="${esc(d.image || monImgSrc({ ref: d.imgRef }))}" referrerpolicy="no-referrer" style="width:72px;height:72px;object-fit:cover;object-position:top;border-radius:10px">` : `<span class="small muted">No picture</span>`}
-      <button class="small ghost" data-act="emImg">🖼 Change picture</button>${d.image || d.imgRef ? `<button class="small ghost" data-act="emImgDel">Remove</button>` : ""}<span class="small muted">or copy a picture and press Ctrl+V</span></div>
-    <label>Stat block (one line per entry; headings like <i>Actions</i> on their own line; “Name. text” for traits and actions)<br><textarea id="em_text" style="min-height:240px;font-size:13px">${esc(d.text || "")}</textarea></label>
-    <h3 style="margin-top:12px">Spells</h3>
-    <div class="row small"><label>Spell save DC <input id="em_dc" type="number" value="${esc(d.spellDc || "")}" style="width:60px"></label><label>Spell attack + <input id="em_atk" type="number" value="${esc(d.spellAtk || "")}" style="width:60px"></label></div>
-    ${Object.entries(groups).map(([f, arr]) => `<div class="small" style="margin-top:4px"><b>${esc(f)}:</b> ${arr.map(([s, i]) => `<span class="chip">${esc(s.name)} <a href="#" data-act="emSpDel" data-i="${i}">✕</a></span>`).join("")}</div>`).join("") || '<p class="small muted">No spells yet.</p>'}
-    <div class="row small" style="margin-top:6px"><input id="em_spq" placeholder="${sp.length ? "🔍 Search ${sp.length} spells…" : "Spell name (load the spell list on the start page to search)"}" value="${esc(S.ui.spEdQ || "")}" data-act-input="spEdQ" style="flex:1;min-width:160px">
-      <select id="em_freq">${["At will", "1/day each", "2/day each", "3/day each", "Cantrips", "1st level", "2nd level", "3rd level", "4th level", "5th level", "6th level", "7th level", "8th level", "9th level"].map(f => `<option ${f === (S.ui.spFreq || "At will") ? "selected" : ""}>${f}</option>`).join("")}</select>
-      ${sp.length ? "" : `<button class="small" data-act="emSpAddTyped">Add</button>`}</div>
-    <div id="em_spres" class="spres">${spResults(res, d)}</div>
-    <div class="foot"><button class="ghost" data-act="closeModal">Cancel</button>${S.modal.copy ? "" : `<button class="ghost" data-act="emSave" data-copy="1">Save as copy</button>`}<button data-act="emSave">${S.modal.copy ? "Save as new monster" : "Save"}</button></div>`;
-};
 function spResults(res, d) {
   return res.map(s => `<div class="spr"><a href="#" data-act="spellPeek" data-n="${esc(s.name)}">${esc(s.name)}</a> <span class="small muted">${s.level ? "lvl " + s.level : "cantrip"} · ${esc(s.school)}</span><button class="small ghost right" data-act="emSpAdd" data-n="${esc(s.name)}" ${(d.spells || []).some(x => x.name === s.name) ? "disabled" : ""}>＋ add</button></div>`).join("");
-}
-function readEditMon() {
-  const d = S.modal.d, v = id => document.getElementById(id)?.value ?? "";
-  Object.assign(d, { name: v("em_name").trim() || "Monster", size: v("em_size"), type: v("em_type"), cr: v("em_cr"), ac: v("em_ac"), hp: v("em_hp"), speed: v("em_speed"), text: v("em_text"), spellDc: v("em_dc"), spellAtk: v("em_atk") });
-  S.ui.spFreq = v("em_freq") || S.ui.spFreq;
-}
-function openEditMon(sm) {
-  const copy = !!sm.ref || !sm.custom;
-  const d = copy ? { ...monFields(sm), text: blockToText(sm), spells: [], imgRef: monImgRef(sm) } : clone(sm.custom);
-  if (copy) d.name = monName(sm) + " (edited)";
-  d.spells ||= [];
-  S.ui.spEdQ = ""; S.modal = { type: "editmon", d, copy, id: sm.id }; renderModal();
 }
 // spells of a custom monster, shown at the end of its stat block
 function monSpellsHtml(c) {
