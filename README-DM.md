@@ -27,7 +27,7 @@ Stat blocks are shown the way aidedd.org shows them, with the creature picture. 
 
 If stat blocks look wrong after the import, run `python monster_importer.py --test https://www.aidedd.org/monster/goblin-warrior` and send the output to Claude.
 
-**Missing text:** for some monsters (e.g. the Beholder) aidedd.org only lists the names of the abilities. Open the stat block and click **✎ Add missing text**: type the text from your book, or copy it from another monster with the same ability and adjust the numbers. It is kept for that monster in all scenarios, also after a new import.
+**Missing text:** for some monsters (e.g. the Beholder) aidedd.org only lists the names of the abilities. Open the stat block and click **✎ Add missing text**: paste the whole stat block at once (the app sorts it), type the text from your book, or copy it from another monster with the same ability and adjust the numbers. It is kept for that monster in all scenarios, also after a new import.
 
 ## On your phone (prepare on the go)
 

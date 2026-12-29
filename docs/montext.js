@@ -83,11 +83,28 @@ function mtTake(ref, name) {
   for (let j = i + 1; j < ls.length && !ls[j].head && /^\d+([-–]\d+)?:\s/.test(ls[j].text); j++) out.push(ls[j].text);
   return out.join("\n");
 }
+// one pasted stat block -> the text of each ability in `names`
+function mtSplit(text, names) {
+  const HEAD = /^(traits|actions|bonus actions|reactions|legendary actions|lair actions|lair effects|regional effects|habitat|treasure|source)\b\s*:?\s*[^.]{0,40}$|^(legendary action uses|legendary resistances?:|habitat:|treasure:|source:)/i;
+  const START = /^(?:\d+(?:[-–]\d+)?\s*[:.)]?\s+)?[A-Z][A-Za-z'’ -]{1,50}(?:\s*\([^)]*\))?\.(?:\s|$)/;
+  const key = s => norm(mtBase(s)), want = new Map(names.map(n => [key(n), n])), out = {}; let cur = null;
+  for (let l of text.replace(/\u00a0/g, " ").split("\n")) {
+    l = l.replace(/^[\s•*\-–]+(?=[A-Z\d])/, "").replace(/\s+/g, " ").trim(); if (!l) continue;
+    if (HEAD.test(l)) { cur = null; continue; }
+    const m = l.match(/^([A-Z][^.:]{0,60}?(?:\s*\([^)]*\))?)\s*\.(?:\s+|$)(.*)$/), n = m && want.get(key(m[1]));
+    if (n && !out[n]) { cur = n; out[n] = m[2] ? [m[2]] : []; continue; }
+    if (!cur) continue;
+    l = l.replace(/^(\d+(?:[-–]\d+)?)\s*[.)]?\s+(?=[A-Z][A-Za-z'’ -]{1,40}\.)/, "$1: ");
+    if (START.test(l) || /^\d+(?:[-–]\d+)?:\s/.test(l) || !out[cur].length) out[cur].push(l); else out[cur][out[cur].length - 1] += " " + l;   // a wrapped line belongs to the one before
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v.length).map(([k, v]) => [k, v.join("\n")]));
+}
 function mtRead() { const d = S.modal.d; document.querySelectorAll("[data-mt]").forEach(t => d[S.modal.names[+t.dataset.mt]] = t.value); }
 MODALS.montext = () => {
   const { ref, names, d, src } = S.modal, me = S.mon.byKey[ref] || {};
   return `<h2>${esc(me.name || "Monster")}: missing text</h2>
     <p class="small">Type or paste the text from your own book, or copy it from another monster with the same ability and adjust the numbers. It is saved for this monster in all scenarios.</p>
+    <details class="small" ${Object.keys(d).length ? "" : "open"}><summary><b>Paste everything at once</b></summary><textarea id="mt_all" style="width:100%;min-height:90px;margin-top:6px;font-size:13px" placeholder="Paste the whole stat block here. The app sorts it into the abilities below."></textarea><button class="small" data-act="mtSort">Sort into the boxes</button></details>
     ${names.map((n, i) => `<div style="margin-top:12px"><div class="row"><b>${esc(n)}</b>${src[i].length ? `<select class="right" id="mt_src${i}">${src[i].map(m => `<option value="${esc(monKey(m))}">${esc(m.name)}${m.cr ? " (CR " + esc(m.cr) + ")" : ""}${m.ed !== me.ed ? " · " + esc(m.ed) : ""}</option>`).join("")}</select><button class="small ghost" data-act="mtCopy" data-i="${i}">Copy text</button>` : ""}</div>
       <textarea data-mt="${i}" style="width:100%;min-height:${/\n/.test(d[n] || "") ? 220 : 62}px;margin-top:4px;font-size:13px" placeholder="One line per paragraph. Numbered entries like “1: Name. text” get a bold name.">${esc(d[n] || "")}</textarea></div>`).join("")}
     <div class="foot"><button class="ghost" data-act="closeModal">Cancel</button><button data-act="mtSave">Save</button></div>`;
@@ -99,6 +116,12 @@ Object.assign(ACT, {
     if ((S.modal.d[n] || "").trim() && !confirm("Replace the text that is already there?")) return;
     S.modal.d[n] = mtTake(from, n).replace(new RegExp("\\b" + a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), b.toLowerCase());
     renderModal(); toast("Copied from " + a + ". Check the numbers.");
+  },
+  mtSort: () => {
+    mtRead(); const got = mtSplit($("#mt_all").value, S.modal.names), n = Object.keys(got).length;
+    if (!n) return toast("None of these abilities found in the text");
+    if (Object.keys(got).some(k => (S.modal.d[k] || "").trim()) && !confirm("Replace the text that is already there?")) return;
+    Object.assign(S.modal.d, got); renderModal(); toast(`${n} of ${S.modal.names.length} abilities filled in. Check them, then Save.`);
   },
   mtSave: async () => {
     mtRead(); const o = {}; for (const [k, v] of Object.entries(S.modal.d)) if (v.trim()) o[k] = v.trim();
