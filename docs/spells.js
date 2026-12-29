@@ -49,7 +49,7 @@ MODALS.spell = () => {
 
 // ---------- monster -> editable text ----------
 function blockToText(sm) {
-  const e = monEntry(sm), blk = e ? S.mon.blocks[sm.ref] : null;
+  const e = monEntry(sm), blk = e ? monFill(sm.ref).html : null;
   if (typeof blk !== "string") return Array.isArray(blk) ? blk.join("\n") : (sm.custom?.text || "");
   const d = document.createElement("div"); d.innerHTML = blk.replace(/<br\s*\/?>/gi, "\n");
   const lines = [];
@@ -71,7 +71,7 @@ function blockToText(sm) {
 }
 function monFields(sm) {
   const e = monEntry(sm), c = sm.custom || {};
-  const blk = e ? S.mon.blocks[sm.ref] : null; let txt = "";
+  const blk = e ? monFill(sm.ref).html : null; let txt = "";
   if (typeof blk === "string") { const d = document.createElement("div"); d.innerHTML = blk.replace(/<br\s*\/?>/gi, "\n"); txt = d.textContent; }
   const pick = rx => (txt.match(rx) || [])[1] || "";
   return { name: monName(sm), size: c.size || e?.size || "", type: c.type || [e?.type, e?.align].filter(Boolean).join(", "), cr: monCr(sm), ac: c.ac || e?.ac || pick(/\bAC\s+(\d+[^\n]*?)(?:\s+Initiative|\n|$)/), hp: c.hp || e?.hp || pick(/\bHP\s+([^\n]+)/), speed: c.speed || e?.speed || pick(/\bSpeed\s+([^\n]+)/) };

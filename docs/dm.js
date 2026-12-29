@@ -635,7 +635,7 @@ function statBlock(sm) {
   const isrc = c.image || monImgSrc(sm);
   const img = isrc ? `<img class="sbimg" src="${esc(isrc)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
   const foot = e && e.src ? `<p class="sbsrc">Source: ${esc(e.src)}${e.ed ? " (" + e.ed + ")" : ""}</p>` : "";
-  if (typeof blk === "string" && blk) return `<div class="statblock aidedd">${img}${prepStatHtml(blk, name)}${foot}</div>`;
+  if (typeof blk === "string" && blk) return `<div class="statblock aidedd">${img}${prepStatHtml(monFill(sm.ref).html, name)}${foot}${monTextLink(sm.ref)}</div>`;
   // plain text (custom monsters or older imports)
   const lines = Array.isArray(blk) ? blk : String(c.text || "").split("\n");
   const head = e ? [e.size, e.type, e.align].filter(Boolean).join(" ") : [c.size, c.type].filter(Boolean).join(" ");
@@ -806,6 +806,7 @@ Object.assign(ACT, {
         if (j.monsters && (j.monsters.list || []).length && j.monsters.imported !== S.mon.imported) { await Store.setMon(j.monsters); await loadMonsters(); mon = ` · ${j.monsters.list.length} monsters`; }
         if (j.items && j.items.imported !== S.items.imported) { await Store.setItems(j.items); await loadItems(); mon += ` · ${(j.items.list || []).length} magic items`; }
         if ((j.myItems || []).length) { const a = S.myItems ||= []; let n = 0; j.myItems.forEach(x => { const i = a.findIndex(y => y.id === x.id); if (i < 0) { a.push(x); n++; } else if ((x.updated || 0) > (a[i].updated || 0)) { a[i] = x; n++; } }); await saveMyItems(); if (n) mon += ` · ${n} of your own items`; }
+        if (j.monText && (j.monText._updated || 0) > (S.monText._updated || 0)) { S.monText = { ...j.monText, mons: { ...S.monText.mons, ...j.monText.mons } }; await saveMonText(); }
         if (j.monImages && Object.keys(j.monImages).length) { Object.assign(S.mimg, j.monImages); await DDB.set("mimg", S.mimg); mon += ` · ${Object.keys(j.monImages).length} monster images`; }
         if (j.spells && (j.spells.list || []).length && (j.spells.imported || "") >= (S.spells?.imported || "")) { await setSpells(j.spells); mon += ` · ${j.spells.list.length} spells`; }
         if (S.scen) { const cur = await Store.get(S.scen.id); if (cur) S.scen = migrateScen(cur); }
@@ -817,7 +818,7 @@ Object.assign(ACT, {
     const mon = (S.mon.list || []).length ? { ...S.mon } : null; if (mon) delete mon.byKey;
     const items = (S.items.list || []).length || (S.items.trinkets || []).length ? { ...S.items, list: (S.items.list || []).filter(x => x.ed !== "custom"), blocks: Object.fromEntries(Object.entries(S.items.blocks || {}).filter(([k]) => !k.endsWith("|custom"))) } : null; if (items) delete items.byKey;
     toast("Collecting monster images…"); const monImages = await collectMonImages(scs);
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ format: "dm-tool-backup-v1", saved: new Date().toISOString(), scenarios: scs, world: S.world, monsters: mon, items, myItems: S.myItems || [], monImages, spells: S.spells && S.spells.list.length ? S.spells : null })], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ format: "dm-tool-backup-v1", saved: new Date().toISOString(), scenarios: scs, world: S.world, monsters: mon, items, myItems: S.myItems || [], monText: S.monText, monImages, spells: S.spells && S.spells.list.length ? S.spells : null })], { type: "application/json" }));
     toast(`Backup saved (${Object.keys(monImages).length} monster images included)`);
     a.download = "dm-tool-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); },
   exportMon: () => { const m = { ...S.mon }; delete m.byKey; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/json" })); a.download = "monsters.json"; a.click(); },
@@ -963,13 +964,13 @@ function bindBattlemap() {
   }, id => { S.ui.selTok = S.ui.selTok === id ? null : id; render(); }, mapExtras(() => curMap(), () => drawBattlemap()));
 }
 
-const APP_VERSION = "2026-12-27a";
+const APP_VERSION = "2026-12-29a";
 async function init() {
   try { const t = localStorage.getItem("dmtheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
   await Sync.init();
   S.server = await detectServer();
   if (S.server) await Folder.pull();          // laptop: bring in scenario files from the scenarios folder
-  await Promise.all([loadList(), loadMonsters(), loadWorld(), loadItems().then(loadMyItems), (async () => { S.mimg = (await DDB.get("mimg")) || {}; })(), loadSpells()]);
+  await Promise.all([loadList(), loadMonsters(), loadWorld(), loadItems().then(loadMyItems), (async () => { S.mimg = (await DDB.get("mimg")) || {}; })(), loadSpells(), loadMonText()]);
   bindOverview(); bindBattlemap(); if (typeof bindCbMap === "function") bindCbMap();
   render(); renderSyncChip();
   if (S.server) { const st = await api("api/monsters/import"); if (st.running) { S.ui.imp = st; pollImport(); } dmPoll(); }

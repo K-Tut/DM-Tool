@@ -584,3 +584,6 @@ body.mm-open { overflow: hidden; }
 .pwho { color: var(--c); }
 #dicefab.ping { animation: dping 1s ease-in-out 3; }
 @keyframes dping { 50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(255,211,77,.7); } }
+
+/* missing monster text */
+.statblock.aidedd .mtbar { clear: both; margin-top: 8px; }

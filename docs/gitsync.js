@@ -5,7 +5,7 @@
      dm/index.json            what is there and how new it is
      dm/scenarios/<id>.json   one file per scenario, pictures replaced by "@img:<hash>"
      dm/img/<hash>.txt        the pictures, each uploaded only once
-     dm/world.json, monsters.json, items.json, spells.json, myitems.json
+     dm/world.json, monsters.json, items.json, spells.json, montext.json, myitems.json
    Newest change wins. If a scenario was changed on two devices in between, the older version is kept as a copy.
    The token is stored only on this device, never in the app's code. */
 const GitSync = {
@@ -171,6 +171,7 @@ const GitSync = {
       await lib("monsters", "monsters", () => DDB.get("monsters"), m => m._updated, some, async (m, u) => { m._updated = u; await Store.setMon(m, true); await loadMonsters(); });
       await lib("items", "magic items", () => DDB.get("items"), m => m._updated, m => some(m) || (m.trinkets || []).length, async (m, u) => { m._updated = u; await Store.setItems(m, true); await loadItems(); mergeMyItems(); });
       await lib("spells", "spells", () => DDB.get("spells"), m => m._updated || Date.parse(m.imported), some, async (m, u) => { m._updated = u; await DDB.set("spells", m); await loadSpells(); });
+      await lib("montext", "added monster text", () => DDB.get("montext"), m => m._updated, m => m._updated, async (m, u) => { m._updated = u; await DDB.set("montext", m); await loadMonText(); });
       await this.myItems(idx, async () => { changes++; });
 
       if (!isha || JSON.stringify(idx) !== before) await this.put(ipath, JSON.stringify(idx, null, 1), isha, "Sync DM Tool (" + (navigator.userAgent.match(/iPad|iPhone|Android|Windows|Mac/)?.[0] || "device") + ")");
