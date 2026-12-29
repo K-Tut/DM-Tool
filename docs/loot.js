@@ -211,7 +211,7 @@ function mItem() {
 }
 function mMon() {
   const sm = S.scen.monsters.find(m => m.id === S.modal.id); if (!sm) return "";
-  return `${statBlock(sm)}<div class="foot"><button class="ghost" data-act="editMon" data-id="${sm.id}">✎ ${sm.custom && !sm.ref ? "Edit" : "Edit as copy"}</button><button class="ghost" data-act="monGo" data-id="${sm.id}">Open in Monsters tab</button><button data-act="closeModal">Close</button></div>`;
+  return `${statBlock(sm)}<div class="foot"><button class="ghost" data-act="editMon" data-id="${sm.id}">✎ ${sm.custom && !sm.ref ? "Edit" : "Edit as copy"}</button>${crButton(sm)}<button class="ghost" data-act="monGo" data-id="${sm.id}">Open in Monsters tab</button><button data-act="closeModal">Close</button></div>`;
 }
 function lootAt(nodeId) { return (S.scen?.loot || []).filter(L => L.node === nodeId); }
 

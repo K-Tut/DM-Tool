@@ -56,7 +56,7 @@ function customBlock(c, name) {   // the stat block's inside, in the same struct
   const L = (l, v) => `<strong>${l}</strong> ${esc(v)}`, type = [c.size, c.type].filter(Boolean).join(" ");
   const has = ab && AB_KEYS.some(k => ab[k]?.s), full = {};
   if (has) AB_KEYS.forEach(k => { const s = ab[k]?.s || 10, m = meMod(s); full[k] = { s, mod: m, save: meSigned(ab[k]?.save) || m }; });
-  const xp = XP_BY_CR[String(c.cr || "").trim()], cr = c.cr ? [`CR ${c.cr}${xp ? ` (XP ${String(xp).replace(/\B(?=(\d{3})+$)/g, " ")})` : ""}`] : [];
+  const xp = XP_BY_CR[String(c.cr || "").trim()], cr = c.cr ? [`CR ${c.cr}${xp ? ` (XP ${String(xp).replace(/\B(?=(\d{3})+$)/g, " ")}; PB ${sgn(crPb(String(c.cr).trim()))})` : ""}`] : [];
   const meta = [...p.meta.filter(l => !(c.cr && /^(CR|Challenge)\b/.test(l))), ...cr];
   const body = p.body.filter((l, i) => !(i === 0 && norm(l) === norm(name)));
   const row1 = [f.ac && L("AC", f.ac), f.init && (f.ac ? `<span class="sbinit">${L("Initiative", f.init)}</span>` : L("Initiative", f.init))].filter(Boolean).join("");
@@ -77,6 +77,7 @@ MODALS.editmon = () => {
   return `<h2>${S.modal.copy ? "Edit monster (saved as a copy)" : "Edit custom monster"}</h2>
     <div class="emtabs"><button class="small ${prev ? "ghost" : ""}" data-act="emTab">✎ Edit</button><button class="small ${prev ? "" : "ghost"}" data-act="emTab" data-p="1">👁 Preview</button></div>
     <div class="emgrid ${prev ? "showprev" : ""}"><div class="emform">
+    ${crBar()}
     <div class="emfields">${F("name", "Name", d.name, "", "w4")}${F("size", "Size", d.size, "", "w2")}${F("type", "Type, alignment", d.type, "", "w3")}${F("cr", "CR", d.cr)}
       ${F("ac", "AC", d.ac, "", "h")}${F("init", "Initiative", d.init, "+2 (12)", "h")}${F("hp", "HP", d.hp, "e.g. 136 (16d10 + 48)", "w2 h")}${F("speed", "Speed", d.speed, "30 ft.", "w2 h")}</div>
     <table class="emab"><tr><th></th>${AB_SHOW.map(k => `<th>${L(k)}</th>`).join("")}</tr>

@@ -31,6 +31,19 @@ If stat blocks look wrong after the import, run `python monster_importer.py --te
 
 **Editing a monster:** **✎ Edit as copy** opens fields for name, AC, HP, ability scores and so on, plus the text, with a live preview of the finished stat block next to it (on the phone: **👁 Preview**). Copies look like the imported monsters.
 
+**Adjust to another CR:** open a monster and choose **⚖ Adjust to CR…**. The app makes a stronger or weaker copy and shows what changed before you save. Everything is scaled relative to the monster itself (new = old × curve at the new CR ÷ curve at the old CR):
+
+| Value | Rule |
+|---|---|
+| Hit points | curve 15 × CR + 15 (35 per CR above 20), new hit dice from size and Constitution |
+| Damage | curve 5 × CR + 5, new dice; also damage and healing in traits |
+| AC | + 1 per 3 CR (at most 25) |
+| Proficiency bonus | 2 + (CR − 1) / 4, rounded down |
+| Main abilities and Constitution | modifier + 1 per 4 CR (score at most 30) |
+| Attack bonus, save DC, saves, skills, initiative | follow from the two rows above |
+
+Conditions, resistances, ranges and spell lists stay the same.
+
 ## On your phone (prepare on the go)
 
 The DM Tool also runs as an app on your phone, from its GitHub Pages site: `https://YOUR-USERNAME.github.io/DM-Tool/` (see *GitHub repo* below).

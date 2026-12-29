@@ -111,7 +111,7 @@ function cbCard(f) {
       ${s.sections.map(sec => `<div class="cbsec"><div class="cbsech">${esc(sec.name)}</div>${sec.acts.map(line).join("")}</div>`).join("") || '<p class="small muted">No actions found — open the stat block.</p>'}
       ${s.spells.length ? `<div class="cbsec"><div class="cbsech">Spells</div><div class="cba">${s.spells.map(n => `<a href="#" class="chip spelllink" data-act="spellPeek" data-n="${esc(n)}">${esc(n)}</a>`).join("")}</div></div>` : ""}</div>
     ${cbMap() && !cbMap().tokens.some(t => t.cf === f.id) ? `<div class="row small" style="margin-top:6px"><button class="small ghost" data-act="cbTokAdd" data-id="${f.id}">＋ Token on the map</button><span class="muted">not on the map right now</span></div>` : ""}
-    ${open ? `<div class="cbsb">${statBlock(sm)}<div class="row"><button class="small ghost" data-act="editMon" data-id="${sm.id}">✎ ${sm.custom && !sm.ref ? "Edit" : "Edit as copy"}</button></div></div>` : ""}</div>`;
+    ${open ? `<div class="cbsb">${statBlock(sm)}<div class="row"><button class="small ghost" data-act="editMon" data-id="${sm.id}">✎ ${sm.custom && !sm.ref ? "Edit" : "Edit as copy"}</button>${crButton(sm)}</div></div>` : ""}</div>`;
 }
 
 // ---------- changing the fight ----------

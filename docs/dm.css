@@ -601,3 +601,9 @@ body.mm-open { overflow: hidden; }
 .emtabs { display: none; gap: 6px; margin-bottom: 10px; }
 @media (max-width: 600px) { .emfields .h { grid-column: span 3; } }
 @media (max-width: 900px) { .emtabs { display: flex; } .emgrid { grid-template-columns: minmax(0, 1fr); } .emgrid .emprev { display: none; position: static; max-height: none; } .emgrid.showprev .emprev { display: block; } .emgrid.showprev .emform { display: none; } }
+
+/* adjust to another CR */
+.crsel { width: auto; max-width: 100%; font-size: 13px; padding: 5px 8px; }
+.crbar { background: var(--chip); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.crlog { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.crlog .chip { background: var(--panel); }

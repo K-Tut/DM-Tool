@@ -666,7 +666,7 @@ function vMonsters() {
       <span class="right small muted">${nodes.length ? "used in " : "not used yet"}</span>${nodes.map(nd => `<span class="chip">#${nd.n} ×${(nd.monsters.find(x => x.id === m.id) || {}).n || 0}</span>`).join("")}</div>
       ${open ? `<div style="margin-top:6px"><div class="row small"><label>Group ${inp(`monsters.${i}.group`, m.group || "", { ph: "e.g. Forge guards", attr: 'list="groupnames"' })}</label>
         ${sc.nodes.length ? `<select data-act="linkMonNode" data-m="${m.id}"><option value="">+ add to node / encounter…</option>${sc.nodes.slice().sort((a, b) => a.n - b.n).map(nd => `<option value="${nd.id}">#${nd.n} ${esc(nd.title || "")}</option>`).join("")}</select>` : ""}
-        <button class="small ghost" data-act="editMon" data-id="${m.id}">✎ ${m.custom && !m.ref ? "Edit" : "Edit as copy"}</button><button class="small ghost right" data-act="delMon" data-id="${m.id}">Remove</button></div>
+        <button class="small ghost" data-act="editMon" data-id="${m.id}">✎ ${m.custom && !m.ref ? "Edit" : "Edit as copy"}</button>${crButton(m)}<button class="small ghost right" data-act="delMon" data-id="${m.id}">Remove</button></div>
         <textarea data-live="monsters.${i}.notes" placeholder="Your notes (tactics, loot, personality…)" style="min-height:50px;margin-top:6px">${esc(m.notes || "")}</textarea>
         ${statBlock(m)}</div>` : ""}</div>`;
   }).join("")).join("");
@@ -965,7 +965,7 @@ function bindBattlemap() {
   }, id => { S.ui.selTok = S.ui.selTok === id ? null : id; render(); }, mapExtras(() => curMap(), () => drawBattlemap()));
 }
 
-const APP_VERSION = "2026-12-29b";
+const APP_VERSION = "2026-12-29c";
 async function init() {
   try { const t = localStorage.getItem("dmtheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
   await Sync.init();
